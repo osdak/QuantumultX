@@ -1,8 +1,9 @@
-#!name=百度贴吧去广告
-#!desc=移除开屏广告、信息流广告和帖内广告，精简侧拉抽屉及我的页面。注意：新回复等通知会失效，需手动进消息页查看。仅限 iOS 15 及以上。
+#!name=贴吧去广告(合并版)
+#!desc=app2smile 的列表/信息流/开屏/getFeedAd/adBid 处理 + Kelee 的首页/侧拉抽屉/我的页面/吧内底部精简。仅限 iOS 15 及以上。
 #!category=AdBlock
 
 [Rule]
+RULE-SET,https://raw.githubusercontent.com/app2smile/rules/master/rule/tieba-ad.list,REJECT-DROP
 DOMAIN,afd.baidu.com,REJECT
 DOMAIN,mobads.baidu.com,REJECT
 IP-CIDR,180.76.76.200/32,REJECT,no-resolve
@@ -11,14 +12,16 @@ IP-CIDR,180.76.76.200/32,REJECT,no-resolve
 ^https:\/\/tiebac\.baidu\.com\/c\/f\/search\/discover - reject-dict
 ^https:\/\/tiebac\.baidu\.com\/c\/f\/forum\/forumGuide - reject-dict
 ^https:\/\/tiebac\.baidu\.com\/c\/u\/chat\/getChatSubscriptionList - reject-dict
+# 可选：吧内商品流，日志里见过，效果未确认，需要时去掉行首 #
+# ^https:\/\/tieba\.baidu\.com\/c\/f\/forum\/shopGoodsFeed - reject-dict
 
 [Script]
+贴吧json = type=http-response,pattern=^https?:\/\/(tiebac|c\.tieba)\.baidu\.com\/(c\/(s\/sync|f\/(ad\/getSplashAd|frs\/(page|threadlist|generalTabList)|pb\/(pic)?page|excellent\/personalized))$|tiebaads\/commonbatch\?),requires-body=1,max-size=0,script-path=https://raw.githubusercontent.com/app2smile/rules/master/js/tieba-json.js,script-update-interval=0
+贴吧proto = type=http-response,pattern=^https?:\/\/(tiebac|c\.tieba)\.baidu\.com\/c\/(b\/ad\/adBid|f\/(frs\/(page|threadlist|generalTabList)|ad\/getFeedAd|pb\/page|excellent\/personalized))\?cmd,requires-body=1,binary-body-mode=1,max-size=0,script-path=https://raw.githubusercontent.com/app2smile/rules/master/js/tieba-proto.js,argument=per_filter_video_thread=0
 清理首页 = type=http-response,pattern=^https:\/\/tiebac\.baidu\.com\/livefeed\/feed,requires-body=1,max-size=0,script-path=https://kelee.one/Resource/Script/Tieba/Tieba_remove_ads.js
 清理侧拉抽屉 = type=http-response,pattern=^https:\/\/tiebac\.baidu\.com\/c\/f\/sidebar\/home,requires-body=1,max-size=0,script-path=https://kelee.one/Resource/Script/Tieba/Tieba_remove_ads.js
 清理我的页面 = type=http-response,pattern=^https:\/\/tiebac\.baidu\.com\/c\/u\/user\/profile,requires-body=1,max-size=0,script-path=https://kelee.one/Resource/Script/Tieba/Tieba_remove_ads.js
-清理吧内底部 = type=http-response,pattern=^https:\/\/tieba\.baidu\.com\/c\/f\/frs\/frsBottom,requires-body=1,max-size=0,script-path=https://kelee.one/Resource/Script/Tieba/Tieba_remove_ads.js
-JSON处理 = type=http-response,pattern=^http(s:\/\/tiebac|:\/\/c\.tieba)\.baidu\.com\/(c\/f\/(frs\/(page|threadlist|generalTabList)|pb\/page|excellent\/personalized)$|tiebaads\/commonbatch|c\/s\/sync$),requires-body=1,max-size=0,timeout=10,script-path=https://kelee.one/Resource/Script/Tieba/tieba-json.js
-Proto处理 = type=http-response,pattern=^http(s:\/\/tiebac|:\/\/c\.tieba)\.baidu\.com\/c\/f\/(frs\/(page|threadlist|generalTabList)|pb\/page|excellent\/personalized)\?cmd,requires-body=1,binary-body-mode=1,max-size=0,timeout=10,script-path=https://kelee.one/Resource/Script/Tieba/tieba-proto.js
+清理吧内底部 = type=http-response,pattern=^https:\/\/(tiebac|tieba)\.baidu\.com\/c\/f\/frs\/frsBottom,requires-body=1,max-size=0,script-path=https://kelee.one/Resource/Script/Tieba/Tieba_remove_ads.js
 
 [MITM]
 hostname = %APPEND% tiebac.baidu.com, tieba.baidu.com
