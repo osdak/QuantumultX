@@ -1,0 +1,28 @@
+#!name=Spotify Premium
+#!desc=Block Spotify ads (home / scroll / search / audio) and unlock premium-only UI features. Re-login after enabling. Very-high audio quality is not supported.
+#!category=Spotify
+
+[Rule]
+AND,((DOMAIN-SUFFIX,spotify.com),(PROTOCOL,QUIC)),REJECT
+DOMAIN,aet.spotify.com,REJECT
+DOMAIN,adeventtracker.spotify.com,REJECT
+DOMAIN,ads-fa.spotify.com,REJECT
+DOMAIN,spade.spotify.com,REJECT
+DOMAIN,pubads.g.doubleclick.net,REJECT
+DOMAIN-SUFFIX,imasdk.googleapis.com,REJECT
+
+[URL Rewrite]
+^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/pendragon - reject-dict
+^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:ads\/|ad-logic\/|[^?#]*\/ad-on-app-open|premium-marketing\/upsellOffer) - reject
+
+[Header Rewrite]
+http-request ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize|remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes)(?:\?[^#]*)?$ header-del if-none-match
+http-request ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize|remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes)(?:\?[^#]*)?$ header-del if-modified-since
+
+[Script]
+spotify-gabo = type=http-request,pattern=^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/gabo-receiver-service,script-path=https://raw.githubusercontent.com/HouseOfBalance/spotify-loon-plugin/refs/heads/main/Scripts/Spotify/spot-gabo.js,timeout=10
+spotify-ads = type=http-response,pattern=^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:casita\/v\d+\/home\/|scrollsita\/v\d+\/scroll\/spotify|browsita\/v\d+\/browse),requires-body=1,binary-body-mode=1,max-size=0,script-path=https://raw.githubusercontent.com/HouseOfBalance/spotify-loon-plugin/refs/heads/main/Scripts/Spotify/spot-ad-strip.js,timeout=10
+spotify-proto = type=http-response,pattern=^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize|remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes)(?:\?[^#]*)?$,requires-body=1,binary-body-mode=1,max-size=0,script-path=https://raw.githubusercontent.com/HouseOfBalance/spotify-loon-plugin/refs/heads/main/Scripts/Spotify/spot-proto-ev3.js,timeout=10
+
+[MITM]
+hostname = %APPEND% spclient.wg.spotify.com, *spclient.spotify.com
