@@ -4,6 +4,8 @@
 
 [URL Rewrite]
 ^https:\/\/www\.kookapp\.cn\/api\/v3\/ad\/config$ - reject-dict
+^https:\/\/www\.kookapp\.cn\/api\/v3\/ad\/app-config - reject-dict
+^https:\/\/www\.kookapp\.cn\/api\/v3\/ad-placement\/list - reject-dict
 
 [Body Rewrite]
 http-response-jq ^https:\/\/(m|www)\.kookapp\.cn\/api\/v\d\/user\/settings$ 'delpaths([["ad_banner"]])'
